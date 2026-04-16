@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 2: Torque, Rotational Inertia & Center of Mass — PHY 101</title>
+<meta name="description" content="PHY 101 Lab 2: Interactive virtual lab on torque, rotational inertia, center of mass, and rotational equilibrium. WCAG 2.1 AA accessible.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#fff;--gray-50:#f8f9fb;--gray-100:#eef0f5;--gray-200:#d5d9e5;
+  --gray-400:#8a93aa;--gray-600:#4a5272;--gray-800:#1c2033;--gray-900:#0d1021;
+  --blue-50:#e8f0fe;--blue-100:#c6d8fd;--blue-600:#1a56db;--blue-700:#1447c0;--blue-800:#0e348f;
+  --green-50:#e6f4ea;--green-700:#1a6b3a;--green-800:#14522e;
+  --red-50:#fdecea;--red-100:#f9c9c4;--red-700:#b91c1c;
+  --amber-50:#fff8e1;--amber-800:#7c4f00;
+  --teal-50:#e0f7f4;--teal-700:#00695c;--teal-800:#005a52;
+  --purple-50:#ede7f6;--purple-700:#512da8;--purple-800:#4a148c;
+  --bg:var(--white);--surface:var(--gray-50);--border:var(--gray-200);
+  --text:var(--gray-900);--text-sec:var(--gray-600);--text-muted:#5a6280;
+  --accent:var(--purple-700);--accent-dk:var(--purple-800);
+  --ok:var(--green-700);--err:var(--red-700);
+  --font-serif:'Source Serif 4',Georgia,serif;
+  --font-sans:'IBM Plex Sans','Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono','Courier New',monospace;
+  --r:10px;--r-lg:14px;--r-sm:6px;
+  --shadow:0 2px 8px rgba(0,0,0,.09),0 1px 3px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:16px;}
+.skip-nav{position:absolute;top:-120px;left:1rem;z-index:9999;background:var(--accent-dk);color:#fff;padding:.75rem 1.5rem;border-radius:var(--r);font-weight:600;text-decoration:none;border:3px solid #fff;transition:top .15s;}
+.skip-nav:focus{top:1rem;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+.site-header{background:var(--purple-800);color:#fff;padding:.875rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:4px solid var(--purple-700);position:sticky;top:0;z-index:200;}
+.site-header .course-id{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.1em;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;color:#ede7f6;}
+.site-header h1{font-family:var(--font-serif);font-size:1.05rem;font-weight:700;color:#fff;flex:1;margin:0 1rem;}
+.lab-badge{font-family:var(--font-mono);font-size:.75rem;background:var(--purple-700);color:#fff;padding:4px 12px;border-radius:99px;}
+
+.progress-wrap{background:var(--gray-100);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.progress-track{flex:1;min-width:120px;height:8px;background:var(--gray-200);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple-700),var(--teal-700));border-radius:99px;transition:width .4s ease;width:0%;}
+.progress-label{font-size:.8rem;color:var(--text-sec);white-space:nowrap;font-weight:500;}
+.step-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.step-pill{width:28px;height:28px;border-radius:50%;border:2px solid var(--gray-200);background:var(--white);font-size:.7rem;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--gray-400);transition:all .2s;}
+.step-pill.done{background:var(--teal-700);border-color:var(--teal-700);color:#fff;}
+.step-pill.active{background:var(--purple-700);border-color:var(--purple-700);color:#fff;transform:scale(1.15);}
+
+main{max-width:920px;margin:0 auto;padding:2rem 1.5rem 7rem;}
+.lab-sec{display:none;animation:fadeUp .3s ease;}
+.lab-sec.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow);}
+.card-purple{border-left:5px solid var(--purple-700);}
+.card-teal{border-left:5px solid var(--teal-700);}
+.card-blue{border-left:5px solid var(--blue-600);}
+.card-green{border-left:5px solid var(--green-700);}
+.card-amber{border-left:5px solid #d97706;}
+
+h2{font-family:var(--font-serif);font-size:1.55rem;font-weight:700;color:var(--gray-800);margin-bottom:.6rem;}
+h3{font-family:var(--font-sans);font-size:1.1rem;font-weight:600;color:var(--gray-800);margin-bottom:.5rem;}
+h4{font-family:var(--font-sans);font-size:.9rem;font-weight:600;color:var(--text-sec);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;}
+p{margin-bottom:.75rem;color:var(--text);}
+p:last-child{margin-bottom:0;}
+.subtitle{color:var(--text-sec);font-size:.95rem;}
+.formula-box{font-family:var(--font-mono);font-size:1.5rem;font-weight:600;color:var(--purple-800);text-align:center;padding:1.1rem;background:var(--purple-50);border:2px solid #d1c4e9;border-radius:var(--r);margin:.75rem 0;}
+.formula-sm{font-family:var(--font-mono);font-size:1.05rem;font-weight:600;color:var(--purple-800);background:var(--purple-50);padding:.6rem 1rem;border-radius:var(--r-sm);border:1px solid #d1c4e9;display:inline-block;margin:.25rem 0;}
+.mono{font-family:var(--font-mono);font-size:.88em;background:var(--gray-100);color:var(--purple-800);padding:2px 7px;border-radius:4px;}
+.label-tag{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted);margin-bottom:4px;display:block;}
+
+.alert{padding:.9rem 1.1rem;border-radius:var(--r);margin-bottom:1rem;display:flex;gap:10px;align-items:flex-start;font-size:.9rem;border:1.5px solid;}
+.alert-info{background:var(--blue-50);border-color:var(--blue-100);color:var(--blue-800);}
+.alert-warn{background:var(--amber-50);border-color:#ffe082;color:var(--amber-800);}
+.alert-ok{background:var(--green-50);border-color:#a5d6a7;color:var(--green-800);}
+.alert-purple{background:var(--purple-50);border-color:#d1c4e9;color:var(--purple-800);}
+.alert-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:.6rem 1.4rem;border-radius:var(--r);font-family:var(--font-sans);font-size:.95rem;font-weight:600;cursor:pointer;border:2px solid transparent;transition:all .18s;text-decoration:none;line-height:1.3;}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-dk);border-color:var(--accent-dk);}
+.btn-secondary{background:var(--white);color:var(--gray-800);border-color:var(--gray-200);}
+.btn-secondary:hover{background:var(--gray-50);border-color:var(--gray-400);}
+.btn-success{background:var(--green-700);color:#fff;border-color:var(--green-700);}
+.btn-success:hover{background:var(--green-800);}
+.btn-teal{background:var(--teal-700);color:#fff;border-color:var(--teal-700);}
+.btn-teal:hover{background:var(--teal-800);}
+.btn-lg{padding:.85rem 2rem;font-size:1.05rem;}
+.btn-group{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem;}
+
+.slider-wrap{margin-bottom:1.1rem;}
+.slider-row{display:flex;align-items:center;gap:12px;}
+input[type=range]{-webkit-appearance:none;flex:1;height:6px;background:var(--gray-200);border-radius:99px;outline:none;cursor:pointer;border:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;}
+.slider-val{font-family:var(--font-mono);font-size:.9rem;color:var(--purple-800);font-weight:600;min-width:68px;text-align:right;}
+
+.sim-wrap{background:var(--gray-50);border:2px solid var(--border);border-radius:var(--r);overflow:hidden;position:relative;margin-bottom:1rem;}
+canvas{display:block;width:100%;}
+
+.data-scroll{overflow-x:auto;border-radius:var(--r);border:1.5px solid var(--border);}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:.88rem;}
+table.data-tbl th{background:var(--gray-100);color:var(--text-sec);font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;padding:10px 14px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+table.data-tbl td{padding:9px 14px;border-bottom:1px solid var(--gray-100);font-family:var(--font-mono);font-size:.88rem;}
+table.data-tbl tr:last-child td{border-bottom:none;}
+.num-cell{color:var(--purple-800);font-weight:600;}
+
+.quiz-options{display:flex;flex-direction:column;gap:.55rem;margin-top:.75rem;}
+.quiz-opt{display:flex;align-items:flex-start;gap:10px;padding:.8rem 1rem;border-radius:var(--r-sm);background:var(--white);border:2px solid var(--gray-200);cursor:pointer;font-size:.93rem;text-align:left;width:100%;color:var(--text);font-family:var(--font-sans);transition:all .15s;line-height:1.4;}
+.quiz-opt:hover:not(.disabled){border-color:var(--purple-700);background:var(--purple-50);}
+.quiz-opt.correct{border-color:var(--green-700);background:var(--green-50);color:var(--green-700);font-weight:600;}
+.quiz-opt.wrong{border-color:var(--red-700);background:var(--red-50);color:var(--red-700);}
+.quiz-opt.disabled{pointer-events:none;opacity:.65;}
+.opt-key{font-family:var(--font-mono);font-size:.75rem;background:var(--gray-100);padding:2px 7px;border-radius:4px;color:var(--text-muted);flex-shrink:0;margin-top:2px;border:1px solid var(--gray-200);}
+.feedback{margin-top:.75rem;padding:.85rem 1rem;border-radius:var(--r-sm);font-size:.9rem;font-weight:500;display:none;border:1.5px solid;}
+.feedback.show{display:block;}
+.feedback.ok{background:var(--green-50);border-color:var(--green-700);color:var(--green-700);}
+.feedback.err{background:var(--red-50);border-color:var(--red-700);color:var(--red-700);}
+
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+.shake{animation:shake .5s ease;}
+
+.chips{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;}
+.chip{flex:1;min-width:110px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:.75rem 1rem;text-align:center;box-shadow:var(--shadow);}
+.chip .val{font-family:var(--font-mono);font-size:1.2rem;font-weight:700;color:var(--purple-800);}
+.chip .desc{font-size:.72rem;color:var(--text-muted);margin-top:2px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.chip.balanced .val{color:var(--green-700);}
+.chip.unbalanced .val{color:var(--red-700);}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:540px){.g2{grid-template-columns:1fr;}}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:640px){.g3{grid-template-columns:1fr;}}
+
+.sec-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:2px solid var(--gray-100);}
+.sec-num{width:36px;height:36px;border-radius:50%;background:var(--purple-700);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-num.teal{background:var(--teal-700);}
+.sec-num.green{background:var(--green-700);}
+
+.field{width:100%;padding:.65rem 1rem;border:2px solid var(--gray-200);border-radius:var(--r-sm);font-family:var(--font-mono);font-size:1rem;color:var(--text);background:var(--white);transition:border-color .15s;}
+.field:focus{border-color:var(--purple-700);outline:none;box-shadow:0 0 0 3px rgba(81,45,168,.12);}
+
+.lo-tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;margin:2px;text-transform:uppercase;letter-spacing:.05em;}
+.lo-purple{background:var(--purple-50);color:var(--purple-700);border:1px solid #d1c4e9;}
+.lo-teal{background:var(--teal-50);color:var(--teal-700);border:1px solid #b2dfdb;}
+.lo-blue{background:var(--blue-50);color:var(--blue-800);border:1px solid var(--blue-100);}
+
+.balance-status{font-family:var(--font-mono);font-size:.9rem;font-weight:700;text-align:center;padding:.5rem;border-radius:var(--r-sm);margin-top:.5rem;}
+.balance-status.ok{background:var(--green-50);color:var(--green-700);border:1.5px solid #a5d6a7;}
+.balance-status.err{background:var(--red-50);color:var(--red-700);border:1.5px solid var(--red-100);}
+
+.dl-card{background:linear-gradient(135deg,var(--purple-50),var(--teal-50));border:2px solid #d1c4e9;border-radius:var(--r-lg);padding:2rem;text-align:center;}
+.score-display{font-family:var(--font-mono);font-size:2.5rem;font-weight:700;color:var(--purple-800);line-height:1;}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:2px solid var(--border);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;z-index:300;box-shadow:0 -4px 12px rgba(0,0,0,.08);}
+@media(max-width:600px){.site-header{padding:.75rem 1rem;}main{padding:1.5rem 1rem 7rem;}h2{font-size:1.3rem;}.bottom-nav{padding:.75rem 1rem;}}
+@media print{.skip-nav,.bottom-nav,.progress-wrap,.site-header,.btn{display:none!important;}main{padding:0;max-width:100%;}.lab-sec{display:block!important;}.card{break-inside:avoid;box-shadow:none;border:1px solid #ccc;}}
+
+/* Object shape selector */
+.shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem;}
+@media(max-width:500px){.shape-grid{grid-template-columns:1fr 1fr;}}
+.shape-btn{background:var(--white);border:2px solid var(--gray-200);border-radius:var(--r);padding:.6rem;text-align:center;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--text-sec);transition:all .15s;font-family:var(--font-sans);}
+.shape-btn:hover{border-color:var(--purple-700);background:var(--purple-50);color:var(--purple-700);}
+.shape-btn.active{border-color:var(--purple-700);background:var(--purple-50);color:var(--purple-700);}
+.shape-icon{font-size:1.5rem;display:block;margin-bottom:3px;}
+</style>
+</head>
+<body>
+
+<a class="skip-nav" href="#main-content">Skip to main content</a>
+
+<header class="site-header" role="banner">
+  <span class="course-id">PHY 101</span>
+  <h1>Torque, Rotational Inertia &amp; Center of Mass</h1>
+  <span class="lab-badge" aria-label="Lab 2 of 6">Lab 2 / 6</span>
+</header>
+
+<div class="progress-wrap" role="navigation" aria-label="Lab sections">
+  <div class="step-pills" id="step-pills" aria-label="Section progress indicators"></div>
+  <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Lab completion" id="prog-track">
+    <div class="progress-fill" id="prog-fill"></div>
+  </div>
+  <div class="progress-label" id="prog-label" aria-live="polite">Section 1 of 7</div>
+</div>
+
+<main id="main-content" tabindex="-1">
+
+<!-- ══ SEC 0: COVER ══ -->
+<section class="lab-sec active" id="sec-0" aria-labelledby="s0-title">
+  <div class="card card-purple" style="text-align:center;padding:2rem 1.5rem;">
+    <div style="margin-bottom:.5rem;">
+      <span class="lo-tag lo-purple">Learning Outcome 2</span>
+      <span class="lo-tag lo-teal">Rotational Mechanics</span>
+    </div>
+    <h2 id="s0-title" style="font-size:1.9rem;margin-bottom:.5rem;">Lab 2: Torque, Rotational Inertia &amp; Center of Mass</h2>
+    <p class="subtitle" style="max-width:580px;margin:0 auto .75rem;">Investigate how torques cause rotation, how mass distribution determines rotational inertia, and how to locate an object's center of mass.</p>
+    <div class="g3" style="margin-top:1.5rem;text-align:left;">
+      <div class="chip" style="flex:none;min-width:0;"><div class="val">~45 min</div><div class="desc">Estimated Time</div></div>
+      <div class="chip" style="flex:none;min-width:0;"><div class="val">7</div><div class="desc">Sections</div></div>
+      <div class="chip" style="flex:none;min-width:0;"><div class="val">5 pts</div><div class="desc">Total Points</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Learning Outcomes Addressed</h3>
+    <ul style="padding-left:1.25rem;line-height:2.1;color:var(--text-sec);font-size:.93rem;">
+      <li>Investigate concepts of <strong>torque, rotational inertia, and center of mass</strong></li>
+      <li>Apply Newton's Laws to objects in <strong>rotational equilibrium</strong> (Στ = 0)</li>
+      <li>Apply Newton's Second Law for rotation: <strong>τ<sub>net</sub> = I·α</strong></li>
+      <li>Use <strong>algebra and trigonometry</strong> to solve rotational mechanics problems</li>
+    </ul>
+  </div>
+
+  <div class="g2">
+    <div class="alert alert-info" role="note">
+      <span class="alert-icon" aria-hidden="true">ℹ️</span>
+      <div><strong>Prerequisite:</strong> Lab 1 (Newton's Second Law for translation) is recommended before this lab.</div>
+    </div>
+    <div class="alert alert-warn" role="note">
+      <span class="alert-icon" aria-hidden="true">⚠️</span>
+      <div><strong>Wrong answers:</strong> Incorrect quiz answers incur a −0.5 pt penalty and require a retry.</div>
+    </div>
+  </div>
+  <div class="btn-group" style="justify-content:center;">
+    <button class="btn btn-primary btn-lg" onclick="goTo(1)">Begin Lab 2 →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 1: TORQUE CONCEPTS ══ -->
+<section class="lab-sec" id="sec-1" aria-labelledby="s1-title">
+  <div class="sec-header">
+    <div class="sec-num" aria-hidden="true">1</div>
+    <h2 id="s1-title" style="margin:0;">What Is Torque?</h2>
+  </div>
+
+  <div class="card card-purple">
+    <h3>Torque: The Rotational Analog of Force</h3>
+    <div class="formula-box" role="img" aria-label="Torque equals r cross F equals r times F times sine of theta">τ = r × F = r·F·sinθ</div>
+    <div class="g3">
+      <div>
+        <h4>τ — Torque</h4>
+        <p style="font-size:.88rem;">The rotational "push." Causes angular acceleration. Unit: <span class="mono">N·m</span></p>
+      </div>
+      <div>
+        <h4>r — Moment Arm</h4>
+        <p style="font-size:.88rem;">Perpendicular distance from pivot to line of force action. Longer arm = more torque.</p>
+      </div>
+      <div>
+        <h4>θ — Angle</h4>
+        <p style="font-size:.88rem;">Angle between force vector and moment arm. Maximum torque when θ = 90°.</p>
+      </div>
+    </div>
+    <div class="alert alert-purple" style="margin-bottom:0;" role="note">
+      <span class="alert-icon" aria-hidden="true">🔄</span>
+      <div><strong>Sign convention:</strong> Counter-clockwise (CCW) torques are <strong>positive (+)</strong>. Clockwise (CW) torques are <strong>negative (−)</strong>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Torque Explorer — Door Hinge</h3>
+    <p>A door has a hinge at the left edge. Drag the force slider to see how position and angle affect torque.</p>
+
+    <div class="g2">
+      <div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-tf">Force (F)</span>
+          <div class="slider-row">
+            <input type="range" id="t-force" min="5" max="80" value="30" step="5"
+              aria-labelledby="lbl-tf" oninput="updateTorque()">
+            <span class="slider-val" id="t-force-out" aria-live="polite">30 N</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-tr">Distance from hinge (r)</span>
+          <div class="slider-row">
+            <input type="range" id="t-r" min="0.1" max="1.0" value="0.8" step="0.05"
+              aria-labelledby="lbl-tr" oninput="updateTorque()">
+            <span class="slider-val" id="t-r-out" aria-live="polite">0.80 m</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-tang">Force angle (θ from door)</span>
+          <div class="slider-row">
+            <input type="range" id="t-ang" min="15" max="90" value="90" step="5"
+              aria-labelledby="lbl-tang" oninput="updateTorque()">
+            <span class="slider-val" id="t-ang-out" aria-live="polite">90°</span>
+          </div>
+        </div>
+      </div>
+      <div class="chips" style="flex-direction:column;gap:.5rem;margin:0;">
+        <div class="chip"><div class="val" id="tc-r">0.80 m</div><div class="desc">Moment Arm</div></div>
+        <div class="chip"><div class="val" id="tc-f">30 N</div><div class="desc">Force</div></div>
+        <div class="chip"><div class="val" id="tc-t">24.00 N·m</div><div class="desc">Torque (CCW)</div></div>
+        <div class="chip"><div class="val" id="tc-note">Max torque</div><div class="desc">at 90°</div></div>
+      </div>
+    </div>
+
+    <div class="sim-wrap" style="height:160px;" role="img" aria-label="Door hinge diagram showing force arrow, moment arm, and torque calculation">
+      <canvas id="torque-canvas" width="860" height="160" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <!-- Quiz 1 -->
+  <div class="card" id="q1-card">
+    <h3>Question 1 <span class="lo-tag lo-purple" style="margin-left:4px;">1 pt</span></h3>
+    <p>A wrench applies a force of 40 N at 0.25 m from a bolt, at 90° to the wrench. What is the torque?</p>
+    <div class="quiz-options" role="radiogroup" aria-label="Select the correct torque value">
+      <button class="quiz-opt" onclick="ans('q1',this,'w')" aria-label="160 Newtons"><span class="opt-key" aria-hidden="true">A</span>160 N (wrong unit)</button>
+      <button class="quiz-opt" onclick="ans('q1',this,'c')" aria-label="10 Newton-meters"><span class="opt-key" aria-hidden="true">B</span>10 N·m</button>
+      <button class="quiz-opt" onclick="ans('q1',this,'w')" aria-label="0.00625 Newton-meters"><span class="opt-key" aria-hidden="true">C</span>0.00625 N·m</button>
+      <button class="quiz-opt" onclick="ans('q1',this,'w')" aria-label="1.6 Newton-meters"><span class="opt-key" aria-hidden="true">D</span>1.6 N·m</button>
+    </div>
+    <div class="feedback" id="fb-q1" role="alert" aria-live="assertive"></div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" id="nxt-1" onclick="goTo(2)" style="display:none">Continue to Balance →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 2: TORQUE BALANCE / EQUILIBRIUM ══ -->
+<section class="lab-sec" id="sec-2" aria-labelledby="s2-title">
+  <div class="sec-header">
+    <div class="sec-num" aria-hidden="true">2</div>
+    <h2 id="s2-title" style="margin:0;">Rotational Equilibrium Lab — Balance Beam</h2>
+  </div>
+
+  <div class="card card-teal">
+    <h3>Condition for Rotational Equilibrium</h3>
+    <div class="formula-box" role="img" aria-label="Sum of all torques equals zero">Στ = 0 (for rotational equilibrium)</div>
+    <p>An object is in rotational equilibrium when the sum of all torques about any pivot point is zero. Clockwise torques must exactly cancel counter-clockwise torques.</p>
+  </div>
+
+  <div class="card">
+    <h3>Balance Beam Simulator</h3>
+    <p>Set the masses and positions on each side of a pivoted beam. The beam will tilt toward the side with greater net torque.</p>
+
+    <div class="g2">
+      <div>
+        <h4>Left Side</h4>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-lm">Left Mass (m₁)</span>
+          <div class="slider-row">
+            <input type="range" id="b-lm" min="1" max="10" value="4" step="0.5"
+              aria-labelledby="lbl-lm" oninput="updateBalance()">
+            <span class="slider-val" id="b-lm-out" aria-live="polite">4.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-ld">Left Distance (r₁)</span>
+          <div class="slider-row">
+            <input type="range" id="b-ld" min="0.1" max="2.0" value="1.5" step="0.1"
+              aria-labelledby="lbl-ld" oninput="updateBalance()">
+            <span class="slider-val" id="b-ld-out" aria-live="polite">1.5 m</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4>Right Side</h4>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-rm">Right Mass (m₂)</span>
+          <div class="slider-row">
+            <input type="range" id="b-rm" min="1" max="10" value="3" step="0.5"
+              aria-labelledby="lbl-rm" oninput="updateBalance()">
+            <span class="slider-val" id="b-rm-out" aria-live="polite">3.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-rd">Right Distance (r₂)</span>
+          <div class="slider-row">
+            <input type="range" id="b-rd" min="0.1" max="2.0" value="2.0" step="0.1"
+              aria-labelledby="lbl-rd" oninput="updateBalance()">
+            <span class="slider-val" id="b-rd-out" aria-live="polite">2.0 m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips" style="margin-bottom:.5rem;" aria-live="polite" aria-atomic="true">
+      <div class="chip"><div class="val" id="bc-ltau">+58.9 N·m</div><div class="desc">τ Left (CCW)</div></div>
+      <div class="chip"><div class="val" id="bc-rtau">−58.9 N·m</div><div class="desc">τ Right (CW)</div></div>
+      <div class="chip"><div class="val" id="bc-net">0.0 N·m</div><div class="desc">Στ (Net)</div></div>
+      <div class="chip" id="bc-state"><div class="val" id="bc-state-val">BALANCED</div><div class="desc">Equilibrium</div></div>
+    </div>
+
+    <div class="sim-wrap" style="height:200px;" role="img" aria-label="Animated balance beam showing tilt direction based on torques">
+      <canvas id="balance-canvas" width="860" height="200" aria-hidden="true"></canvas>
+    </div>
+    <div id="balance-status" class="sr-only" aria-live="polite"></div>
+
+    <div class="alert alert-warn" role="note">
+      <span class="alert-icon" aria-hidden="true">💡</span>
+      <div>Try setting left torque = right torque exactly. Can you find <em>three different combinations</em> of mass and distance that balance the beam? Record them mentally — you'll need this concept for Question 2.</div>
+    </div>
+  </div>
+
+  <!-- Quiz 2 -->
+  <div class="card" id="q2-card">
+    <h3>Question 2 <span class="lo-tag lo-teal" style="margin-left:4px;">1 pt</span></h3>
+    <p>A 6 kg mass sits 1.2 m left of the pivot. To balance it, where must a 4 kg mass be placed on the right?</p>
+    <div class="quiz-options" role="radiogroup" aria-label="Select correct position for the 4 kg mass">
+      <button class="quiz-opt" onclick="ans('q2',this,'w')" aria-label="0.8 m from pivot"><span class="opt-key" aria-hidden="true">A</span>0.8 m from pivot</button>
+      <button class="quiz-opt" onclick="ans('q2',this,'c')" aria-label="1.8 m from pivot"><span class="opt-key" aria-hidden="true">B</span>1.8 m from pivot</button>
+      <button class="quiz-opt" onclick="ans('q2',this,'w')" aria-label="2.4 m from pivot"><span class="opt-key" aria-hidden="true">C</span>2.4 m from pivot</button>
+      <button class="quiz-opt" onclick="ans('q2',this,'w')" aria-label="1.2 m from pivot"><span class="opt-key" aria-hidden="true">D</span>1.2 m from pivot</button>
+    </div>
+    <div class="feedback" id="fb-q2" role="alert" aria-live="assertive"></div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" id="nxt-2" onclick="goTo(3)" style="display:none">Continue to Rotational Inertia →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 3: ROTATIONAL INERTIA ══ -->
+<section class="lab-sec" id="sec-3" aria-labelledby="s3-title">
+  <div class="sec-header">
+    <div class="sec-num" aria-hidden="true">3</div>
+    <h2 id="s3-title" style="margin:0;">Rotational Inertia (Moment of Inertia)</h2>
+  </div>
+
+  <div class="card card-purple">
+    <h3>Newton's Second Law for Rotation</h3>
+    <div class="formula-box" role="img" aria-label="Torque net equals I times alpha, where I is moment of inertia and alpha is angular acceleration">τ<sub>net</sub> = I · α</div>
+    <p>Just as F = ma for translation, τ = Iα for rotation. The moment of inertia <em>I</em> depends on both mass AND how that mass is distributed relative to the rotation axis.</p>
+    <div class="g2" style="margin-top:.75rem;">
+      <div>
+        <span class="formula-sm" role="img" aria-label="I solid disk equals one half m r squared">I<sub>disk</sub> = ½mR²</span>
+        <p style="font-size:.85rem;margin-top:.35rem;">Solid disk — mass concentrated near center</p>
+      </div>
+      <div>
+        <span class="formula-sm" role="img" aria-label="I ring equals m r squared">I<sub>ring</sub> = mR²</span>
+        <p style="font-size:.85rem;margin-top:.35rem;">Hoop/ring — all mass at rim, largest I</p>
+      </div>
+      <div>
+        <span class="formula-sm" role="img" aria-label="I solid sphere equals two fifths m r squared">I<sub>sphere</sub> = ⅖mR²</span>
+        <p style="font-size:.85rem;margin-top:.35rem;">Solid sphere — least resistance to spin</p>
+      </div>
+      <div>
+        <span class="formula-sm" role="img" aria-label="I rod about center equals one twelfth m L squared">I<sub>rod</sub> = 1/12 mL²</span>
+        <p style="font-size:.85rem;margin-top:.35rem;">Thin rod about center</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Rotational Inertia Explorer</h3>
+    <p>Select an object shape, adjust mass and radius, then apply a torque. Compare how different shapes respond.</p>
+
+    <div class="shape-grid" role="radiogroup" aria-label="Select object shape">
+      <button class="shape-btn active" id="sh-disk" onclick="setShape('disk')" aria-pressed="true" aria-label="Solid disk">
+        <span class="shape-icon" aria-hidden="true">⬤</span>Solid Disk
+      </button>
+      <button class="shape-btn" id="sh-ring" onclick="setShape('ring')" aria-pressed="false" aria-label="Ring or hoop">
+        <span class="shape-icon" aria-hidden="true">○</span>Ring/Hoop
+      </button>
+      <button class="shape-btn" id="sh-sphere" onclick="setShape('sphere')" aria-pressed="false" aria-label="Solid sphere">
+        <span class="shape-icon" aria-hidden="true">◉</span>Solid Sphere
+      </button>
+      <button class="shape-btn" id="sh-rod" onclick="setShape('rod')" aria-pressed="false" aria-label="Thin rod">
+        <span class="shape-icon" aria-hidden="true">▬</span>Thin Rod
+      </button>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-rm2">Mass (m)</span>
+          <div class="slider-row">
+            <input type="range" id="r-mass" min="0.5" max="10" value="3" step="0.5"
+              aria-labelledby="lbl-rm2" oninput="updateRotInertia()">
+            <span class="slider-val" id="r-mass-out" aria-live="polite">3.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-rr">Radius/Half-Length (R)</span>
+          <div class="slider-row">
+            <input type="range" id="r-rad" min="0.1" max="1.0" value="0.4" step="0.05"
+              aria-labelledby="lbl-rr" oninput="updateRotInertia()">
+            <span class="slider-val" id="r-rad-out" aria-live="polite">0.40 m</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-rtau">Applied Torque (τ)</span>
+          <div class="slider-row">
+            <input type="range" id="r-tau" min="1" max="30" value="10" step="1"
+              aria-labelledby="lbl-rtau" oninput="updateRotInertia()">
+            <span class="slider-val" id="r-tau-out" aria-live="polite">10 N·m</span>
+          </div>
+        </div>
+      </div>
+      <div class="chips" style="flex-direction:column;gap:.5rem;margin:0;">
+        <div class="chip"><div class="val" id="rc-I">0.24 kg·m²</div><div class="desc">Moment of Inertia (I)</div></div>
+        <div class="chip"><div class="val" id="rc-alpha">41.7 rad/s²</div><div class="desc">Angular Accel. (α)</div></div>
+        <div class="chip"><div class="val" id="rc-formula">½mR²</div><div class="desc">Formula Used</div></div>
+      </div>
+    </div>
+
+    <div class="sim-wrap" style="height:190px;" role="img" aria-label="Animated spinning object showing angular acceleration">
+      <canvas id="rot-canvas" width="860" height="190" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <!-- Quiz 3 -->
+  <div class="card" id="q3-card">
+    <h3>Question 3 <span class="lo-tag lo-purple" style="margin-left:4px;">1 pt</span></h3>
+    <p>A solid disk and a ring of equal mass and radius are released from rest down a ramp. Which reaches the bottom first?</p>
+    <div class="quiz-options" role="radiogroup" aria-label="Select which object reaches bottom first">
+      <button class="quiz-opt" onclick="ans('q3',this,'c')" aria-label="The solid disk — it has smaller moment of inertia">
+        <span class="opt-key" aria-hidden="true">A</span>The solid disk — smaller I means greater angular acceleration for the same torque
+      </button>
+      <button class="quiz-opt" onclick="ans('q3',this,'w')" aria-label="The ring — it has more mass at the rim">
+        <span class="opt-key" aria-hidden="true">B</span>The ring — more mass at the rim creates more force
+      </button>
+      <button class="quiz-opt" onclick="ans('q3',this,'w')" aria-label="They tie — same mass and radius">
+        <span class="opt-key" aria-hidden="true">C</span>They tie — same mass and radius means same speed
+      </button>
+      <button class="quiz-opt" onclick="ans('q3',this,'w')" aria-label="The ring — hollow objects roll faster">
+        <span class="opt-key" aria-hidden="true">D</span>The ring — hollow objects always roll faster
+      </button>
+    </div>
+    <div class="feedback" id="fb-q3" role="alert" aria-live="assertive"></div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-primary" id="nxt-3" onclick="goTo(4)" style="display:none">Continue to Center of Mass →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 4: CENTER OF MASS ══ -->
+<section class="lab-sec" id="sec-4" aria-labelledby="s4-title">
+  <div class="sec-header">
+    <div class="sec-num" aria-hidden="true">4</div>
+    <h2 id="s4-title" style="margin:0;">Center of Mass</h2>
+  </div>
+
+  <div class="card card-blue">
+    <h3>Locating the Center of Mass</h3>
+    <div class="formula-box" style="font-size:1.2rem;" role="img" aria-label="x center of mass equals sum of m times x divided by sum of m">
+      x<sub>cm</sub> = Σ(mᵢ·xᵢ) / Σmᵢ
+    </div>
+    <p>The center of mass is the weighted average position of all mass in a system. An object (or system) in free fall rotates about its center of mass. A supported object will balance at this point.</p>
+  </div>
+
+  <div class="card">
+    <h3>Center of Mass Simulator — Three Masses on a Rod</h3>
+    <p>Place three masses at positions along a rod (0–5 m). The center of mass is shown as a triangle. The rod balances at this point.</p>
+
+    <div class="g3">
+      <div>
+        <h4>Mass 1</h4>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm1m">m₁</span>
+          <div class="slider-row">
+            <input type="range" id="cm1-m" min="1" max="10" value="3" step="0.5"
+              aria-labelledby="lbl-cm1m" oninput="updateCOM()">
+            <span class="slider-val" id="cm1-m-out" aria-live="polite">3.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm1x">x₁ position</span>
+          <div class="slider-row">
+            <input type="range" id="cm1-x" min="0" max="5" value="0.5" step="0.1"
+              aria-labelledby="lbl-cm1x" oninput="updateCOM()">
+            <span class="slider-val" id="cm1-x-out" aria-live="polite">0.5 m</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4>Mass 2</h4>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm2m">m₂</span>
+          <div class="slider-row">
+            <input type="range" id="cm2-m" min="1" max="10" value="5" step="0.5"
+              aria-labelledby="lbl-cm2m" oninput="updateCOM()">
+            <span class="slider-val" id="cm2-m-out" aria-live="polite">5.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm2x">x₂ position</span>
+          <div class="slider-row">
+            <input type="range" id="cm2-x" min="0" max="5" value="2.5" step="0.1"
+              aria-labelledby="lbl-cm2x" oninput="updateCOM()">
+            <span class="slider-val" id="cm2-x-out" aria-live="polite">2.5 m</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4>Mass 3</h4>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm3m">m₃</span>
+          <div class="slider-row">
+            <input type="range" id="cm3-m" min="1" max="10" value="4" step="0.5"
+              aria-labelledby="lbl-cm3m" oninput="updateCOM()">
+            <span class="slider-val" id="cm3-m-out" aria-live="polite">4.0 kg</span>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="label-tag" id="lbl-cm3x">x₃ position</span>
+          <div class="slider-row">
+            <input type="range" id="cm3-x" min="0" max="5" value="4.5" step="0.1"
+              aria-labelledby="lbl-cm3x" oninput="updateCOM()">
+            <span class="slider-val" id="cm3-x-out" aria-live="polite">4.5 m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-wrap" style="height:180px;" role="img" aria-label="Rod with three masses showing center of mass location as a triangle marker">
+      <canvas id="com-canvas" width="860" height="180" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="chips" aria-live="polite" aria-atomic="true">
+      <div class="chip"><div class="val" id="comc-total">12.0 kg</div><div class="desc">Total Mass</div></div>
+      <div class="chip"><div class="val" id="comc-x">2.46 m</div><div class="desc">x<sub>cm</sub></div></div>
+      <div class="chip"><div class="val" id="comc-note">Closer to m₂</div><div class="desc">Note</div></div>
+    </div>
+  </div>
+
+  <!-- Quiz 4 -->
+  <div class="card" id="q4-card">
+    <h3>Calculation Challenge — Question 4 <span class="lo-tag lo-blue" style="margin-left:4px;">1 pt</span></h3>
+    <p>Two masses are on a massless rod: 3 kg at x = 1 m and 6 kg at x = 4 m. Where is the center of mass?</p>
+    <p style="font-size:.85rem;color:var(--text-muted);">Use: x<sub>cm</sub> = (m₁x₁ + m₂x₂)/(m₁ + m₂)</p>
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:.75rem;">
+      <div style="flex:1;min-width:180px;">
+        <label class="label-tag" for="q4-input">Your answer (m)</label>
+        <input type="number" id="q4-input" class="field" step="0.01" placeholder="e.g. 3.00"
+          aria-label="Enter center of mass position in meters"
+          onkeydown="if(event.key==='Enter')checkCalc('q4')">
+      </div>
+      <button class="btn btn-primary" onclick="checkCalc('q4')">Check Answer</button>
+    </div>
+    <div class="feedback" id="fb-q4" role="alert" aria-live="assertive"></div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-primary" id="nxt-4" onclick="goTo(5)" style="display:none">Continue to Applications →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 5: APPLICATION — LADDER / EXTENDED BODY ══ -->
+<section class="lab-sec" id="sec-5" aria-labelledby="s5-title">
+  <div class="sec-header">
+    <div class="sec-num green" aria-hidden="true">5</div>
+    <h2 id="s5-title" style="margin:0;">Application: Extended Body Equilibrium</h2>
+  </div>
+
+  <div class="card card-green">
+    <h3>Complete Equilibrium: ΣF = 0 and Στ = 0</h3>
+    <p>For an extended body at rest, both the <strong>net force</strong> AND the <strong>net torque</strong> must be zero. This requires choosing a pivot and applying torque equations.</p>
+    <div class="g2">
+      <div><div class="formula-sm" role="img" aria-label="Sum of forces equals zero">ΣF = 0 (translational)</div></div>
+      <div><div class="formula-sm" role="img" aria-label="Sum of torques equals zero">Στ = 0 (rotational)</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="q5-card">
+    <h3>Word Problem — Question 5 <span class="lo-tag lo-purple" style="margin-left:4px;">1 pt</span></h3>
+    <p>A uniform 4 m beam has mass 20 kg. It rests horizontally on two supports: support A at the left end (x = 0 m) and support B at x = 3 m. A 50 kg box sits at x = 3.5 m (past support B). Using g = 9.8 m/s²:</p>
+    <p style="font-weight:600;">What is the downward force that support A must provide? (Round to nearest whole number in N)</p>
+    <div class="alert alert-info" role="note" style="font-size:.85rem;margin-bottom:.75rem;">
+      <span class="alert-icon" aria-hidden="true">💡</span>
+      <div>Take torques about support B. Weight of beam acts at its center (x = 2 m). Forces: F_A upward at x=0, W_beam downward at x=2, W_box downward at x=3.5.</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+      <div style="flex:1;min-width:180px;">
+        <label class="label-tag" for="q5-input">F_A downward force (N)</label>
+        <input type="number" id="q5-input" class="field" step="1" placeholder="e.g. 120"
+          aria-label="Enter force at support A in Newtons"
+          onkeydown="if(event.key==='Enter')checkCalc('q5')">
+      </div>
+      <button class="btn btn-primary" onclick="checkCalc('q5')">Check Answer</button>
+    </div>
+    <div class="feedback" id="fb-q5" role="alert" aria-live="assertive"></div>
+    <details style="margin-top:1rem;font-size:.85rem;color:var(--text-muted);">
+      <summary style="cursor:pointer;font-weight:600;color:var(--purple-700);">Show setup hint (click)</summary>
+      <div style="margin-top:.5rem;padding:.75rem;background:var(--gray-50);border-radius:var(--r-sm);">
+        <p>Taking torques about B (x=3m), CCW positive:</p>
+        <p>F_A × 3 (CCW) − W_beam × 1 (CW about B: beam center is 1m left) − W_box × 0.5 (CW) = 0</p>
+        <p>F_A × 3 = 196 × 1 + 490 × 0.5 = 196 + 245 = 441</p>
+        <p>F_A = 441/3 = 147 N (upward from A) — but since box overhangs, A must pull DOWN.</p>
+        <p>Wait — if F_A is downward (tension in a tie-down), the problem may need the magnitude.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(4)">← Back</button>
+    <button class="btn btn-primary" id="nxt-5" onclick="goTo(6)" style="display:none">Proceed to Lab Report →</button>
+  </div>
+</section>
+
+<!-- ══ SEC 6: REPORT ══ -->
+<section class="lab-sec" id="sec-6" aria-labelledby="s6-title">
+  <div class="sec-header">
+    <div class="sec-num green" aria-hidden="true">✓</div>
+    <h2 id="s6-title" style="margin:0;">Lab Report &amp; Submission</h2>
+  </div>
+
+  <div class="dl-card" aria-label="Score summary" style="margin-bottom:1.25rem;">
+    <div class="score-display" id="final-score" aria-live="polite">—</div>
+    <div style="font-size:.85rem;color:var(--text-sec);margin:.25rem 0 .5rem;">Final Score (out of 5 points)</div>
+    <div id="score-msg" style="font-weight:600;font-size:1.05rem;color:var(--purple-800);"></div>
+  </div>
+
+  <div class="card">
+    <h3>Performance Breakdown</h3>
+    <div class="data-scroll">
+      <table class="data-tbl" id="summary-tbl" aria-label="Quiz score summary">
+        <thead><tr><th scope="col">Component</th><th scope="col">Result</th><th scope="col">Points</th></tr></thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Conclusion &amp; Reflection <span style="font-size:.8rem;font-weight:400;color:var(--text-muted);">(required for full credit)</span></h3>
+    <ol style="padding-left:1.25rem;font-size:.88rem;color:var(--text-sec);line-height:2.1;margin-bottom:.75rem;">
+      <li>Explain in your own words why increasing the moment arm (r) increases torque for the same force.</li>
+      <li>Why does a ring reach the bottom of a ramp after a disk of equal mass and radius?</li>
+      <li>Describe how the center of mass formula is analogous to a weighted average.</li>
+      <li>Give one real-world example where understanding center of mass is critical for safety.</li>
+    </ol>
+    <label class="label-tag" for="reflection">Your Response</label>
+    <textarea id="reflection" class="field" rows="7" style="resize:vertical;"
+      aria-label="Write your lab conclusion and reflection here"
+      placeholder="1. Increasing the moment arm...&#10;2. A ring has larger moment of inertia because...&#10;3. The center of mass formula is like a weighted average because...&#10;4. One real-world example is..."></textarea>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <h3>Download Your Lab Report</h3>
+    <p class="subtitle" style="margin-bottom:1rem;">Downloads as an HTML file. Submit to your course portal.</p>
+    <button class="btn btn-success btn-lg" onclick="downloadReport()" aria-label="Download completed Lab 2 report">⬇ Download Lab 2 Report</button>
+  </div>
+
+  <div class="alert alert-info" role="note">
+    <span class="alert-icon" aria-hidden="true">📚</span>
+    <div><strong>Next:</strong> <em>Lab 3 — Work, Energy &amp; Conservation Laws</em>. Open <code>lab3_work_energy.html</code>.</div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goTo(5)">← Back</button>
+    <button class="btn btn-secondary" onclick="restartLab()">↺ Restart Lab 2</button>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav" role="navigation" aria-label="Section navigation">
+  <button class="btn btn-secondary" id="nav-prev" onclick="navPrev()" aria-label="Previous section">← Previous</button>
+  <span style="font-size:.85rem;color:var(--text-muted);font-weight:500;" id="nav-label" aria-live="polite">Section 1 of 7</span>
+  <button class="btn btn-secondary" id="nav-next" onclick="navNext()" aria-label="Next section">Next →</button>
+</nav>
+
+<script>
+const TOTAL=7,G=9.8;
+let cur=0,qRes={q1:null,q2:null,q3:null,q4:null,q5:null},penalties=0;
+let curShape='disk',rotAngle=0,rotAnimRef=null;
+const SNAMES=['Cover','Torque Concepts','Balance Beam','Rotational Inertia','Center of Mass','Applications','Report'];
+
+(function initPills(){
+  const c=document.getElementById('step-pills');
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='step-pill';d.id='pill-'+i;
+    d.setAttribute('aria-label','Section '+(i+1)+': '+SNAMES[i]);
+    d.textContent=i+1; c.appendChild(d);
+  }
+})();
+
+function goTo(n){
+  if(n<0||n>=TOTAL)return;
+  document.getElementById('sec-'+cur).classList.remove('active');
+  cur=n;
+  document.getElementById('sec-'+n).classList.add('active');
+  updateUI();
+  if(n===1)updateTorque();
+  if(n===2)updateBalance();
+  if(n===3){updateRotInertia();startRotAnim();}
+  if(n===4)updateCOM();
+  if(n===6)renderReport();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('main-content').focus();
+}
+function navPrev(){if(cur>0)goTo(cur-1);}
+function navNext(){if(cur<TOTAL-1)goTo(cur+1);}
+
+function updateUI(){
+  const pct=Math.round(cur/(TOTAL-1)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-track').setAttribute('aria-valuenow',pct);
+  document.getElementById('prog-label').textContent='Section '+(cur+1)+' of '+TOTAL+' — '+SNAMES[cur];
+  document.getElementById('nav-label').textContent='Section '+(cur+1)+' of '+TOTAL;
+  for(let i=0;i<TOTAL;i++){
+    const p=document.getElementById('pill-'+i);
+    p.className='step-pill'+(i===cur?' active':i<cur?' done':'');
+  }
+}
+
+// ── Torque Explorer ──
+function updateTorque(){
+  const F=+document.getElementById('t-force').value;
+  const r=+document.getElementById('t-r').value;
+  const ang=+document.getElementById('t-ang').value;
+  const tau=r*F*Math.sin(ang*Math.PI/180);
+  document.getElementById('t-force-out').textContent=F+' N';
+  document.getElementById('t-r-out').textContent=r.toFixed(2)+' m';
+  document.getElementById('t-ang-out').textContent=ang+'°';
+  document.getElementById('tc-f').textContent=F+' N';
+  document.getElementById('tc-r').textContent=r.toFixed(2)+' m';
+  document.getElementById('tc-t').textContent=tau.toFixed(2)+' N·m';
+  document.getElementById('tc-note').textContent=ang===90?'Max torque':(ang<45?'Low torque':'Moderate');
+  drawTorque(F,r,ang,tau);
+}
+
+function drawTorque(F,r,ang,tau){
+  const cv=document.getElementById('torque-canvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth||860,H=160;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f8f9fb';ctx.fillRect(0,0,W,H);
+
+  // Door (vertical bar)
+  const hx=W*0.12,hy=20,dH=H-40;
+  ctx.fillStyle='#8a93aa';ctx.fillRect(hx-12,hy,12,dH);
+  // Hinge circle
+  ctx.fillStyle='#512da8';ctx.beginPath();ctx.arc(hx,H/2,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,H/2,4,0,Math.PI*2);ctx.fill();
+
+  // Door surface
+  ctx.fillStyle='#d5d9e5';ctx.fillRect(hx,hy,W*0.6,dH);
+  ctx.strokeStyle='#8a93aa';ctx.lineWidth=1.5;ctx.strokeRect(hx,hy,W*0.6,dH);
+
+  // Force application point
+  const fx=hx+r*(W*0.6), fy=H/2;
+  ctx.fillStyle='#1a56db';ctx.beginPath();ctx.arc(fx,fy,6,0,Math.PI*2);ctx.fill();
+
+  // Force arrow
+  const rad=(90-ang)*Math.PI/180;
+  const arLen=Math.min(60,F*1.2);
+  const endX=fx+arLen*Math.cos(rad-Math.PI/2), endY=fy-arLen*Math.sin(rad-Math.PI/2);
+  ctx.strokeStyle='#b91c1c';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(endX,endY);ctx.stroke();
+  ctx.fillStyle='#b91c1c';
+  const a2=Math.atan2(endY-fy,endX-fx);
+  ctx.save();ctx.translate(endX,endY);ctx.rotate(a2);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-10,-5);ctx.lineTo(-10,5);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#b91c1c';ctx.font='11px IBM Plex Sans';ctx.textAlign='center';
+  ctx.fillText(F+'N',endX,endY-10);
+
+  // Moment arm dashed line
+  ctx.strokeStyle='rgba(81,45,168,.4)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(hx,H/2);ctx.lineTo(fx,H/2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#512da8';ctx.font='11px IBM Plex Sans';ctx.textAlign='center';
+  ctx.fillText(r.toFixed(2)+'m',(hx+fx)/2,H/2-8);
+
+  // Torque display
+  ctx.fillStyle='#512da8';ctx.font='bold 14px IBM Plex Mono';ctx.textAlign='left';
+  ctx.fillText('τ = '+tau.toFixed(2)+' N·m (CCW)',W-220,22);
+
+  // Angle arc
+  ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(fx,fy,24,0,-ang*Math.PI/180+Math.PI/2,true);ctx.stroke();
+  ctx.fillStyle='#7c4f00';ctx.font='10px IBM Plex Sans';
+  ctx.fillText(ang+'°',fx+28,fy+4);
+}
+
+// ── Balance Beam ──
+function updateBalance(){
+  const m1=+document.getElementById('b-lm').value, r1=+document.getElementById('b-ld').value;
+  const m2=+document.getElementById('b-rm').value, r2=+document.getElementById('b-rd').value;
+  const tauL=m1*G*r1, tauR=m2*G*r2, net=tauL-tauR;
+  document.getElementById('b-lm-out').textContent=m1.toFixed(1)+' kg';
+  document.getElementById('b-ld-out').textContent=r1.toFixed(1)+' m';
+  document.getElementById('b-rm-out').textContent=m2.toFixed(1)+' kg';
+  document.getElementById('b-rd-out').textContent=r2.toFixed(1)+' m';
+  document.getElementById('bc-ltau').textContent='+'+tauL.toFixed(1)+' N·m';
+  document.getElementById('bc-rtau').textContent='−'+tauR.toFixed(1)+' N·m';
+  document.getElementById('bc-net').textContent=net.toFixed(1)+' N·m';
+  const bal=Math.abs(net)<1.5;
+  const sv=document.getElementById('bc-state-val');
+  sv.textContent=bal?'BALANCED':(net>0?'TILTS LEFT':'TILTS RIGHT');
+  document.getElementById('bc-state').className='chip'+(bal?' balanced':' unbalanced');
+  document.getElementById('balance-status').textContent=
+    bal?'The beam is balanced. Net torque is nearly zero.':
+    'The beam tilts '+(net>0?'left':'right')+'. Net torque: '+net.toFixed(1)+' N·m.';
+  drawBalance(m1,r1,m2,r2,net,tauL,tauR);
+}
+
+function drawBalance(m1,r1,m2,r2,net,tL,tR){
+  const cv=document.getElementById('balance-canvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth||860,H=200;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f8f9fb';ctx.fillRect(0,0,W,H);
+
+  const cx=W/2,py=H*0.52;
+  const tilt=Math.max(-18,Math.min(18,net*0.8));
+  const tiltR=tilt*Math.PI/180;
+  const beamLen=Math.min(W*0.75,480);
+
+  ctx.save();ctx.translate(cx,py);ctx.rotate(tiltR);
+  // Beam
+  ctx.fillStyle='#8a93aa';ctx.fillRect(-beamLen/2,-6,beamLen,12);
+  // Left mass block
+  const lx=-r1*(beamLen/2/2.2), bw1=Math.max(28,m1*5+20), bh1=Math.max(22,m1*4+16);
+  ctx.fillStyle='#512da8';ctx.beginPath();ctx.roundRect(lx-bw1/2,-6-bh1,bw1,bh1,4);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 10px IBM Plex Mono';ctx.textAlign='center';
+  ctx.fillText(m1.toFixed(1)+'kg',lx,-6-bh1/2+4);
+  // Right mass block
+  const rx=r2*(beamLen/2/2.2), bw2=Math.max(28,m2*5+20), bh2=Math.max(22,m2*4+16);
+  ctx.fillStyle='#1a56db';ctx.beginPath();ctx.roundRect(rx-bw2/2,-6-bh2,bw2,bh2,4);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 10px IBM Plex Mono';ctx.textAlign='center';
+  ctx.fillText(m2.toFixed(1)+'kg',rx,-6-bh2/2+4);
+  ctx.restore();
+
+  // Pivot triangle
+  ctx.fillStyle='#1c2033';
+  ctx.beginPath();ctx.moveTo(cx,py+6);ctx.lineTo(cx-14,py+30);ctx.lineTo(cx+14,py+30);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d5d9e5';ctx.fillRect(cx-30,py+30,60,8);
+
+  // Labels
+  ctx.fillStyle='#512da8';ctx.font='11px IBM Plex Sans';ctx.textAlign='left';
+  ctx.fillText('τL = '+tL.toFixed(1)+' N·m',14,20);
+  ctx.fillStyle='#1a56db';ctx.textAlign='right';
+  ctx.fillText('τR = '+tR.toFixed(1)+' N·m',W-14,20);
+
+  // Status
+  const bal=Math.abs(net)<1.5;
+  ctx.fillStyle=bal?'#1a6b3a':'#b91c1c';
+  ctx.font='bold 13px IBM Plex Sans';ctx.textAlign='center';
+  ctx.fillText(bal?'✓ Balanced — Στ ≈ 0':(net>0?'↙ Tilts Left':'↘ Tilts Right'),W/2,H-10);
+}
+
+// ── Rotational Inertia ──
+const SHAPES={
+  disk:{label:'Solid Disk',factor:0.5,formula:'½mR²',color:'#512da8'},
+  ring:{label:'Ring/Hoop',factor:1.0,formula:'mR²',color:'#1a56db'},
+  sphere:{label:'Solid Sphere',factor:0.4,formula:'⅖mR²',color:'#00695c'},
+  rod:{label:'Thin Rod',factor:1/12,formula:'1/12 mL²',color:'#d97706'}
+};
+
+function setShape(s){
+  curShape=s;
+  ['disk','ring','sphere','rod'].forEach(k=>{
+    const b=document.getElementById('sh-'+k);
+    b.classList.toggle('active',k===s);
+    b.setAttribute('aria-pressed',k===s?'true':'false');
+  });
+  updateRotInertia();
+}
+
+function updateRotInertia(){
+  const m=+document.getElementById('r-mass').value;
+  const R=+document.getElementById('r-rad').value;
+  const tau=+document.getElementById('r-tau').value;
+  const sh=SHAPES[curShape];
+  const I=sh.factor*m*R*R;
+  const alpha=tau/I;
+  document.getElementById('r-mass-out').textContent=m.toFixed(1)+' kg';
+  document.getElementById('r-rad-out').textContent=R.toFixed(2)+' m';
+  document.getElementById('r-tau-out').textContent=tau+' N·m';
+  document.getElementById('rc-I').textContent=I.toFixed(3)+' kg·m²';
+  document.getElementById('rc-alpha').textContent=alpha.toFixed(1)+' rad/s²';
+  document.getElementById('rc-formula').textContent=sh.formula;
+}
+
+let rotSpeed=0;
+function startRotAnim(){
+  if(rotAnimRef)cancelAnimationFrame(rotAnimRef);
+  rotAngle=0; rotSpeed=0;
+  function frame(){
+    const m=+document.getElementById('r-mass').value;
+    const R=+document.getElementById('r-rad').value;
+    const tau=+document.getElementById('r-tau').value;
+    const sh=SHAPES[curShape];
+    const I=sh.factor*m*R*R;
+    const alpha=tau/I;
+    rotSpeed=Math.min(rotSpeed+alpha*0.016,15);
+    rotAngle+=rotSpeed*0.016;
+    drawRotInertia(m,R,sh,alpha);
+    rotAnimRef=requestAnimationFrame(frame);
+  }
+  rotAnimRef=requestAnimationFrame(frame);
+}
+
+function drawRotInertia(m,R,sh,alpha){
+  const cv=document.getElementById('rot-canvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth||860,H=190;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f8f9fb';ctx.fillRect(0,0,W,H);
+
+  const cx=W/2,cy=H/2;
+  const dispR=Math.max(30,Math.min(80,R*120));
+
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rotAngle);
+  if(curShape==='ring'){
+    ctx.strokeStyle=sh.color;ctx.lineWidth=Math.max(8,dispR*0.25);
+    ctx.beginPath();ctx.arc(0,0,dispR*0.85,0,Math.PI*2);ctx.stroke();
+  } else if(curShape==='rod'){
+    ctx.fillStyle=sh.color;
+    ctx.beginPath();ctx.roundRect(-dispR,-8,dispR*2,16,4);ctx.fill();
+  } else if(curShape==='sphere'){
+    const sg=ctx.createRadialGradient(-dispR*.3,-dispR*.3,dispR*.1,0,0,dispR);
+    sg.addColorStop(0,'#e8f5e9');sg.addColorStop(1,sh.color);
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,dispR,0,Math.PI*2);ctx.fill();
+  } else {
+    const dg=ctx.createRadialGradient(-dispR*.25,-dispR*.25,dispR*.05,0,0,dispR);
+    dg.addColorStop(0,'#ede7f6');dg.addColorStop(1,sh.color);
+    ctx.fillStyle=dg;ctx.beginPath();ctx.arc(0,0,dispR,0,Math.PI*2);ctx.fill();
+  }
+  // Spoke lines
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*dispR,Math.sin(a)*dispR);ctx.stroke();
+  }
+  ctx.restore();
+
+  // Axis dot
+  ctx.fillStyle=sh.color;ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();
+
+  // Labels
+  ctx.fillStyle='#512da8';ctx.font='bold 13px IBM Plex Mono';ctx.textAlign='left';
+  ctx.fillText('I = '+(sh.factor*m*R*R).toFixed(3)+' kg·m²',10,22);
+  ctx.fillStyle='#00695c';ctx.fillText('α = '+alpha.toFixed(1)+' rad/s²',10,42);
+  ctx.fillStyle='#1c2033';ctx.fillText(sh.label,10,H-12);
+}
+
+// ── Center of Mass ──
+function updateCOM(){
+  const m1=+document.getElementById('cm1-m').value,x1=+document.getElementById('cm1-x').value;
+  const m2=+document.getElementById('cm2-m').value,x2=+document.getElementById('cm2-x').value;
+  const m3=+document.getElementById('cm3-m').value,x3=+document.getElementById('cm3-x').value;
+  document.getElementById('cm1-m-out').textContent=m1.toFixed(1)+' kg';
+  document.getElementById('cm1-x-out').textContent=x1.toFixed(1)+' m';
+  document.getElementById('cm2-m-out').textContent=m2.toFixed(1)+' kg';
+  document.getElementById('cm2-x-out').textContent=x2.toFixed(1)+' m';
+  document.getElementById('cm3-m-out').textContent=m3.toFixed(1)+' kg';
+  document.getElementById('cm3-x-out').textContent=x3.toFixed(1)+' m';
+  const totalM=m1+m2+m3;
+  const xcm=(m1*x1+m2*x2+m3*x3)/totalM;
+  document.getElementById('comc-total').textContent=totalM.toFixed(1)+' kg';
+  document.getElementById('comc-x').textContent=xcm.toFixed(2)+' m';
+  const largest=[{m:m1,label:'m₁'},{m:m2,label:'m₂'},{m:m3,label:'m₃'}].sort((a,b)=>b.m-a.m)[0];
+  document.getElementById('comc-note').textContent='Pulled toward '+largest.label;
+  drawCOM(m1,x1,m2,x2,m3,x3,xcm);
+}
+
+function drawCOM(m1,x1,m2,x2,m3,x3,xcm){
+  const cv=document.getElementById('com-canvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth||860,H=180;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f8f9fb';ctx.fillRect(0,0,W,H);
+
+  const pad=40,rodY=H*0.5,rodLen=W-pad*2;
+  const toX=v=>pad+v/5*rodLen;
+
+  // Rod
+  ctx.fillStyle='#8a93aa';ctx.fillRect(pad,rodY-4,rodLen,8);
+  // Tick marks every 0.5m
+  for(let i=0;i<=10;i++){
+    const tx=toX(i*0.5);
+    ctx.strokeStyle='#4a5272';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(tx,rodY-10);ctx.lineTo(tx,rodY+10);ctx.stroke();
+    if(i%2===0){ctx.fillStyle='#4a5272';ctx.font='10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText((i*0.5)+'m',tx,rodY+22);}
+  }
+
+  // Masses
+  const colors=['#512da8','#1a56db','#00695c'];
+  const labels=['m₁','m₂','m₃'];
+  [[m1,x1],[m2,x2],[m3,x3]].forEach(([m,x],i)=>{
+    const bw=Math.max(22,m*5+14),bh=Math.max(18,m*4+12);
+    const bx=toX(x);
+    ctx.fillStyle=colors[i];
+    ctx.beginPath();ctx.roundRect(bx-bw/2,rodY-8-bh,bw,bh,4);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 10px IBM Plex Mono';ctx.textAlign='center';
+    ctx.fillText(labels[i],bx,rodY-8-bh/2+4);
+    // Weight arrow
+    ctx.strokeStyle=colors[i];ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(bx,rodY+8);ctx.lineTo(bx,rodY+30);ctx.stroke();
+    ctx.fillStyle=colors[i];
+    ctx.beginPath();ctx.moveTo(bx,rodY+34);ctx.lineTo(bx-5,rodY+24);ctx.lineTo(bx+5,rodY+24);ctx.fill();
+  });
+
+  // Center of mass marker
+  const cmx=toX(xcm);
+  ctx.fillStyle='#b91c1c';
+  ctx.beginPath();ctx.moveTo(cmx,rodY-16);ctx.lineTo(cmx-10,rodY-36);ctx.lineTo(cmx+10,rodY-36);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#b91c1c';ctx.font='bold 12px IBM Plex Sans';ctx.textAlign='center';
+  ctx.fillText('x_cm = '+xcm.toFixed(2)+'m',cmx,rodY-42);
+
+  // Support triangle at COM
+  ctx.fillStyle='#1c2033';
+  ctx.beginPath();ctx.moveTo(cmx,rodY+4);ctx.lineTo(cmx-12,rodY+24);ctx.lineTo(cmx+12,rodY+24);ctx.closePath();ctx.fill();
+
+  ctx.fillStyle='#1c2033';ctx.font='11px IBM Plex Sans';ctx.textAlign='left';
+  ctx.fillText('▲ Balance point',cmx+14,rodY+14);
+}
+
+// ── Quiz system ──
+const correctMsg={
+  q1:'✓ Correct! τ = r·F·sin(θ) = 0.25 × 40 × sin(90°) = 0.25 × 40 × 1 = 10 N·m',
+  q2:'✓ Correct! Στ = 0: m₁g·r₁ = m₂g·r₂ → 6×1.2 = 4×r₂ → r₂ = 7.2/4 = 1.8 m',
+  q3:'✓ Correct! The disk (I = ½mR²) has less rotational inertia than the ring (I = mR²). Less I means greater angular acceleration for the same torque — the disk accelerates faster and wins.',
+  q4:'✓ Correct! x_cm = (3×1 + 6×4)/(3+6) = (3+24)/9 = 27/9 = 3.00 m',
+  q5:'✓ Correct! Taking torques about B: F_A×3 = 196×1 + 490×0.5 = 441. F_A = 147 N downward.'
+};
+const wrongMsg={
+  q1:'✗ Use τ = r × F × sin(θ). With r = 0.25 m, F = 40 N, θ = 90° (sin 90° = 1): τ = 0.25 × 40 × 1.',
+  q2:'✗ Set up Στ = 0: m₁g·r₁ = m₂g·r₂. Solve for r₂: r₂ = (m₁·r₁)/m₂ = (6×1.2)/4.',
+  q3:'✗ Recall: τ = Iα, so α = τ/I. The object with smaller I gets larger α for the same torque. Compare I for disk vs ring.',
+  q4:'✗ Use x_cm = (m₁x₁ + m₂x₂)/(m₁+m₂). Plug in: (3×1 + 6×4)/(3+6).',
+  q5:'✗ Choose B as pivot. CW torques: W_beam×(distance from B to center)=196×1; W_box×0.5m=490×0.5=245. Set F_A×3=196+245.'
+};
+
+function ans(qid,btn,result){
+  const card=document.getElementById(qid+'-card');
+  card.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.add('disabled');b.setAttribute('aria-disabled','true');});
+  const fb=document.getElementById('fb-'+qid);
+  if(result==='c'){
+    btn.classList.add('correct');fb.className='feedback show ok';fb.textContent=correctMsg[qid];
+    qRes[qid]='correct';const n=document.getElementById('nxt-'+qid[1]);if(n)n.style.display='inline-flex';
+  } else {
+    btn.classList.add('wrong');fb.className='feedback show err';
+    fb.innerHTML=wrongMsg[qid]+' <button class="btn btn-secondary" style="margin-top:8px;font-size:.85rem;" onclick="retryQ(\''+qid+'\')">↺ Try Again (–0.5 pt)</button>';
+    if(qRes[qid]!=='correct'){qRes[qid]='wrong';penalties+=0.5;}
+    card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),600);
+  }
+}
+
+function retryQ(qid){
+  document.getElementById('fb-'+qid).className='feedback';
+  document.getElementById(qid+'-card').querySelectorAll('.quiz-opt').forEach(b=>{b.classList.remove('disabled','correct','wrong');b.removeAttribute('aria-disabled');});
+}
+
+function checkCalc(qid){
+  const val=parseFloat(document.getElementById(qid+'-input').value);
+  const answers={q4:3.00,q5:147};
+  const tol={q4:0.05,q5:3};
+  const fb=document.getElementById('fb-'+qid);
+  const nxt=document.getElementById('nxt-'+qid[1]);
+  if(isNaN(val)){fb.className='feedback show err';fb.textContent='Enter a number.';return;}
+  if(Math.abs(val-answers[qid])<=tol[qid]){
+    fb.className='feedback show ok';fb.textContent=correctMsg[qid];
+    qRes[qid]='correct';if(nxt)nxt.style.display='inline-flex';
+  } else {
+    fb.className='feedback show err';
+    fb.innerHTML=wrongMsg[qid]+'<br><small>You entered: '+val+'</small>';
+    if(qRes[qid]!=='correct'){qRes[qid]='wrong';penalties+=0.5;}
+    const inp=document.getElementById(qid+'-input');inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),600);
+  }
+}
+
+// ── Report ──
+function renderReport(){
+  let pts=0;
+  Object.values(qRes).forEach(v=>{if(v==='correct')pts++;});
+  const total=Math.max(0,pts-penalties).toFixed(1);
+  document.getElementById('final-score').textContent=total+'/5';
+  document.getElementById('score-msg').textContent=+total>=4?'Outstanding work!':+total>=3?'Good — review missed items.':'Keep practicing!';
+  const rows=[
+    ['Q1: Torque calculation (wrench)',qRes.q1,'1'],
+    ['Q2: Rotational equilibrium — balance beam',qRes.q2,'1'],
+    ['Q3: Disk vs ring — moment of inertia',qRes.q3,'1'],
+    ['Q4: Center of mass (two masses)',qRes.q4,'1'],
+    ['Q5: Extended body equilibrium (beam)',qRes.q5,'1'],
+    ['Penalties',null,'−'+penalties],
+  ];
+  document.getElementById('summary-body').innerHTML=rows.map(r=>{
+    const res=r[1]==='correct'?'<span style="color:var(--green-700);font-weight:600;">✓ Correct</span>':r[1]===null?'<span style="color:var(--text-muted);">—</span>':'<span style="color:var(--red-700);">✗ Incorrect</span>';
+    return`<tr><td>${r[0]}</td><td>${res}</td><td class="num-cell">${r[2]}</td></tr>`;
+  }).join('');
+}
+
+function downloadReport(){
+  const ref=document.getElementById('reflection').value||'(No reflection entered.)';
+  const now=new Date();
+  const ds=now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  let pts=0;Object.values(qRes).forEach(v=>{if(v==='correct')pts++;});
+  const total=Math.max(0,pts-penalties).toFixed(1);
+  const qRow=(qid,label)=>`<tr><td>${label}</td><td style="color:${qRes[qid]==='correct'?'#1a6b3a':'#b91c1c'}">${qRes[qid]==='correct'?'✓ Correct':qRes[qid]===null?'Not attempted':'✗ Incorrect'}</td></tr>`;
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Lab 2 Report — Torque & Rotation</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1.5rem;color:#0d1021;line-height:1.7;}
+h1{font-size:1.6rem;border-bottom:3px solid #512da8;padding-bottom:.5rem;color:#4a148c;}
+h2{font-size:1.15rem;color:#512da8;margin-top:2rem;}
+.meta{color:#4a5272;font-size:.9rem;margin-bottom:1.5rem;}
+table{width:100%;border-collapse:collapse;margin:1rem 0;}
+th{background:#ede7f6;padding:8px 12px;text-align:left;font-size:.8rem;text-transform:uppercase;border-bottom:2px solid #d1c4e9;}
+td{padding:8px 12px;border-bottom:1px solid #ede7f6;font-size:.88rem;}
+.formula{font-family:'Courier New',monospace;font-size:1.2rem;text-align:center;padding:1rem;background:#ede7f6;border-radius:8px;margin:1rem 0;color:#4a148c;}
+.score-box{background:#e6f4ea;border:2px solid #a5d6a7;border-radius:8px;padding:1rem 1.5rem;margin:1rem 0;font-weight:700;color:#1a6b3a;}
+.refl{background:#f8f9fb;border-left:4px solid #512da8;padding:1rem 1.5rem;font-style:italic;white-space:pre-wrap;}
+.footer{margin-top:3rem;font-size:.78rem;color:#8a93aa;border-top:1px solid #d5d9e5;padding-top:1rem;}
+</style></head><body>
+<h1>Lab 2: Torque, Rotational Inertia &amp; Center of Mass</h1>
+<div class="meta"><strong>Course:</strong> PHY 101 — Introductory Physics<br><strong>Lab Series:</strong> Lab 2 of 6<br><strong>Submitted:</strong> ${ds}</div>
+<div class="formula">τ = r·F·sinθ &nbsp;|&nbsp; Στ = 0 &nbsp;|&nbsp; τ<sub>net</sub> = I·α</div>
+<div class="score-box">Final Score: ${total} / 5 pts &nbsp;|&nbsp; Penalties: −${penalties} pts</div>
+<h2>Quiz Results</h2><table><thead><tr><th>Question</th><th>Result</th></tr></thead><tbody>
+${qRow('q1','Q1: τ = 0.25 × 40 = 10 N·m')}
+${qRow('q2','Q2: Balance — r₂ = (6×1.2)/4 = 1.8 m')}
+${qRow('q3','Q3: Disk reaches bottom first (smaller I)')}
+${qRow('q4','Q4: x_cm = 3.00 m')}
+${qRow('q5','Q5: F_A = 147 N')}
+</tbody></table>
+<h2>Conclusion &amp; Reflection</h2>
+<div class="refl">${ref.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+<h2>Key Concepts Covered</h2>
+<p><strong>Torque:</strong> τ = r·F·sinθ. Maximum torque when force is perpendicular to moment arm (θ = 90°).</p>
+<p><strong>Rotational Equilibrium:</strong> Στ = 0 — clockwise torques exactly cancel CCW torques. Required for static balance.</p>
+<p><strong>Moment of Inertia:</strong> Depends on mass distribution. Ring (I = mR²) &gt; Disk (½mR²) &gt; Sphere (⅖mR²). More I → less angular acceleration for same torque.</p>
+<p><strong>Center of Mass:</strong> x_cm = Σ(mᵢxᵢ)/Σmᵢ — weighted average position. Object balances at this point.</p>
+<div class="footer">PHY 101 Virtual Lab Series · Lab 2 of 6 · ${ds}</div>
+</body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='PHY101_Lab2_Report.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function restartLab(){
+  if(!confirm('Restart Lab 2?'))return;
+  qRes={q1:null,q2:null,q3:null,q4:null,q5:null};penalties=0;
+  ['nxt-1','nxt-2','nxt-3','nxt-4','nxt-5'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  ['fb-q1','fb-q2','fb-q3','fb-q4','fb-q5'].forEach(id=>document.getElementById(id).className='feedback');
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.remove('correct','wrong','disabled');b.removeAttribute('aria-disabled');});
+  document.getElementById('reflection').value='';
+  ['q4-input','q5-input'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  if(rotAnimRef){cancelAnimationFrame(rotAnimRef);rotAnimRef=null;}
+  goTo(0);
+}
+
+updateUI();
+setTimeout(()=>{updateTorque();},100);
+</script>
+</body>
+</html>
